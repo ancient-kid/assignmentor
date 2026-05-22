@@ -757,7 +757,10 @@ def run_pipeline(page):
                     except PWTimeout:
                         pass
                     safe_sleep(3, "fresh load")
+                    frame = get_frame(page)
+                    safe_sleep(1, "frame re-init after goto")
                     frame = navigate_to_all_assignments(page)
+                    safe_sleep(1, "post-nav frame")
                     expand_all_sections(frame)
                     safe_sleep(2, "post-recovery expand")
                     count = poll_for_items(frame, min_items=1, timeout=10)
@@ -820,7 +823,9 @@ def run_pipeline(page):
 
                 if not back_ok:
                     # Fallback: re-navigate to All Assignments
+                    log.info("  Back button failed; full re-navigation…")
                     frame = navigate_to_all_assignments(page)
+                    safe_sleep(1, "frame initialization")
                     expand_all_sections(frame)
                     safe_sleep(2, "re-navigate expand")
 
@@ -828,7 +833,18 @@ def run_pipeline(page):
                 restored_count = poll_for_items(frame, min_items=1, timeout=12)
                 log.debug(f"  Items after back: {restored_count}")
                 if restored_count == 0:
-                    log.warning("  List still empty after back. Will re-navigate next iteration.")
+                    log.warning("  List empty after back. Force recovery…")
+                    page.goto(TEAMS_URL, timeout=30_000)
+                    try:
+                        page.wait_for_load_state("networkidle", timeout=20_000)
+                    except PWTimeout:
+                        pass
+                    safe_sleep(3, "recovery load")
+                    frame = get_frame(page)
+                    safe_sleep(1, "frame re-init")
+                    navigate_to_all_assignments(page)
+                    expand_all_sections(frame)
+                    safe_sleep(2, "recovery expand")
 
                 break  # ← success, exit attempt loop
 
@@ -845,8 +861,11 @@ def run_pipeline(page):
                         page.wait_for_load_state("networkidle", timeout=20_000)
                     except PWTimeout:
                         pass
-                    safe_sleep(4, "recovery load")
+                    safe_sleep(3, "recovery load")
+                    frame = get_frame(page)
+                    safe_sleep(1, "frame re-init")
                     frame = navigate_to_all_assignments(page)
+                    safe_sleep(1, "post-nav frame")
                     expand_all_sections(frame)
                     safe_sleep(2, "recovery expand")
                 else:
