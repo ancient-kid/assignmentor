@@ -877,6 +877,61 @@ def run_pipeline(page):
 
 
 # ===========================================================================
+# JSON EXPORT
+# ===========================================================================
+
+def export_to_json(output_file: str = "assignments.json"):
+    """
+    Export all assignments from the database to a JSON file with complete details
+    including downloaded file paths.
+    """
+    rows = db_execute(
+        "SELECT id, title, course, due_date_raw, points, instructions, attachments, status, created_at FROM assignments ORDER BY created_at",
+        fetch="all"
+    )
+    
+    if not rows:
+        log.warning("No assignments to export.")
+        return
+    
+    assignments = []
+    for row in rows:
+        attachments_list = []
+        if row["attachments"]:
+            try:
+                attachments_list = json.loads(row["attachments"])
+            except (json.JSONDecodeError, TypeError):
+                attachments_list = []
+        
+        assignment_obj = {
+            "id": row["id"],
+            "title": row["title"],
+            "course": row["course"],
+            "due_date": row["due_date_raw"],
+            "points": row["points"],
+            "instructions": row["instructions"],
+            "downloaded_files": attachments_list,
+            "status": row["status"],
+            "created_at": row["created_at"],
+        }
+        assignments.append(assignment_obj)
+    
+    output_data = {
+        "export_time": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "total_assignments": len(assignments),
+        "assignments": assignments
+    }
+    
+    try:
+        os.makedirs(os.path.dirname(output_file) if os.path.dirname(output_file) else ".", exist_ok=True)
+        with open(output_file, "w", encoding="utf-8") as f:
+            json.dump(output_data, f, indent=2, ensure_ascii=False)
+        log.info(f"✓ Exported {len(assignments)} assignments to {output_file}")
+    except Exception as exc:
+        log.error(f"Failed to export JSON: {exc}")
+
+
+# ===========================================================================
 # ENTRY POINT
 # ===========================================================================
 
@@ -924,6 +979,10 @@ def main():
 
         log.info("Pipeline complete.")
         safe_sleep(2, "")
+        
+        # Export all assignments to JSON
+        export_to_json("assignments.json")
+        
         ctx.close()
 
 
