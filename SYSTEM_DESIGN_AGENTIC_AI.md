@@ -10,6 +10,7 @@ Automate assignment solving by:
 4. **Clarifying** with user when needed (interactive questions)
 5. **Getting approval** from human (gating mechanism)
 6. **Submitting** to Teams automatically (with attachments)
+7. **Learning style** from user-provided sample documents to match formatting and structure
 
 ---
 
@@ -27,6 +28,13 @@ Automate assignment solving by:
 │  • Identifies solution type & format needed                     │
 │  • Detects user interaction requirements                        │
 │  • Generates clarification questions                            │
+└─────────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────────┐
+│           STYLE MEMORY / EXEMPLAR RETRIEVER                     │
+│  • Stores user sample documents                                 │
+│  • Extracts formatting + structure cues                         │
+│  • Provides style profile to generator/formatter                │
 └─────────────────────────────────────────────────────────────────┘
                               ↓
          ┌────────────────────┴────────────────────┐
@@ -156,6 +164,22 @@ RESPONSIBILITIES:
   ]
 }
 ```
+
+---
+
+### Style Memory / Exemplar Retriever
+**Role**: Enforce user style and formatting preferences
+```python
+RESPONSIBILITIES:
+- Store sample documents in a style library
+- Extract structure, tone, and formatting cues
+- Provide a style profile to Agent 2A and Agent 2B
+- Track preferred defaults (font, alignment, spacing)
+```
+
+**Storage (initial)**:
+- style_library/ (uploaded examples)
+- style_library/style_index.json (labels + notes)
 
 ---
 

@@ -67,6 +67,15 @@
     ║                       ↓ User Feedback                       ║
     ║
     ║  ┌──────────────────────────────────────────────────────┐   ║
+    ║  │  STYLE MEMORY / EXEMPLAR LIBRARY                    │   ║
+    ║  ├──────────────────────────────────────────────────────┤   ║
+    ║  │ • Store user sample documents                        │   ║
+    ║  │ • Extract formatting + structure cues                │   ║
+    ║  │ • Provide style profile to Agent 2A/2B               │   ║
+    ║  └──────────────────────────────────────────────────────┘   ║
+    ║         ↓ Style Profile                                    ║
+    ║
+    ║  ┌──────────────────────────────────────────────────────┐   ║
     ║  │  AGENT 2A: CONTENT GENERATION (Claude API)          │   ║
     ║  ├──────────────────────────────────────────────────────┤   ║
     ║  │ • Incorporate analysis findings                      │   ║
